@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SEC Form 4 CSV to X0508 XML Compiler — Offline Validator</title>
+  <meta name="description" content="Convert insider transaction CSVs into SEC EDGAR Form 4 Ownership XML (X0508) offline in browser RAM. Validate codes, dates, CIKs &amp; Table I/II schemas.">
+  <link rel="canonical" href="https://form4.deepfundai.com/sec-form-4-xml-compiler/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SEC Form 4 CSV to X0508 XML Compiler — Offline Validator">
+  <meta property="og:description" content="Convert insider transaction CSVs into SEC EDGAR Form 4 Ownership XML (X0508) offline in browser RAM. Validate codes, dates, CIKs &amp; Table I/II schemas.">
+  <meta property="og:url" content="https://form4.deepfundai.com/sec-form-4-xml-compiler/">
+  <meta property="og:image" content="https://form4.deepfundai.com/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SEC Form 4 CSV to X0508 XML Compiler — Offline Validator">
+  <meta name="twitter:description" content="Convert insider transaction CSVs into SEC EDGAR Form 4 Ownership XML (X0508) offline in browser RAM. Validate codes, dates, CIKs &amp; Table I/II schemas.">
+  <meta name="twitter:image" content="https://form4.deepfundai.com/og-cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='900' font-size='20' fill='%23ffffff'%3EF4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles-base.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="brand" href="../"><span class="brand-mark">F4XML</span><span>Form4Sheet Local</span><span class="brand-sub">SEC v5.6 / X0508</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="btn btn-primary" href="../">Open Workbench</a>
+        <a class="btn btn-secondary" href="../form-3-4-5-transaction-codes-table-1-table-2/">Codes Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-main">
+    <div class="callout-box" role="note">
+      Independent offline utility — not affiliated with, endorsed by, or operated by the U.S. Securities and Exchange Commission (SEC) or EDGAR. Simple single-transaction filers may use SEC's free EDGAR OnlineForms portal directly. Always run an EDGAR TEST submission before LIVE filing.
+    </div>
+
+    <section class="seo-hero">
+      <h1>SEC Form 4 CSV to Ownership XML v5.6 (X0508) Offline Compiler Guide</h1>
+      <p>Convert spreadsheet grant schedules and insider trade logs into SEC-compliant <code>&lt;ownershipDocument&gt;</code> XML strictly inside browser RAM. Form4Sheet Local enforces the active <strong>EDGAR Ownership XML Technical Specification v5.6 (EDGAR Release 26.4)</strong> — commonly searched as <strong>X0508</strong> — with zero external network uploads (<code>CSP: connect-src 'none'</code>).</p>
+    </section>
+
+    <article class="seo-card">
+      <h2>1. Active SEC v5.6 (Release 26.4) vs. Legacy X0508 Alias</h2>
+      <p>While practitioners still search for <strong>X0508</strong> (the v5.4 disseminated schema stamp), the SEC updated the Ownership XML Technical Specification to <strong>v5.6 (Release 26.4, stylesheets <code>3_X07</code> / <code>4_X09</code> / <code>5_X09</code> + <code>util.xsl</code>)</strong>. Under v5.5/v5.6, filers must also support Foreign Private Issuer (FPI) symbols (<code>issuerForeignTradingSymbol</code>, max 14 chars) and structured non-U.S. reporting owner addresses (<code>rptOwnerNonUSAddressFlag</code>, <code>rptOwnerNonUSStateTerritory</code>, and 252 active <code>rptOwnerCountry</code> codes while blocking 22 deprecated codes such as <code>I7</code>).</p>
+
+      <h2>2. Reduced Content Submission Rules &amp; SEC Sample Errata</h2>
+      <table class="seo-table">
+        <thead>
+          <tr><th>Rule / Field</th><th>Common Hand-Built Pitfall</th><th>Required SEC v5.6 Submission Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Reduced Content tags</td><td>Including <code>&lt;schemaVersion&gt;</code>, <code>&lt;issuerName&gt;</code>, <code>&lt;rptOwnerName&gt;</code></td><td><strong>Omit</strong> completely; EDGAR stamps them on dissemination (warnings if sent).</td></tr>
+          <tr><td><code>TRANS_CODE_PICKLIST</code></td><td>Sending <code>K</code> or <code>V</code> in <code>&lt;transactionCode&gt;</code></td><td><strong>FATAL</strong>: use 18 valid codes only; set <code>equitySwapInvolved=1</code> for K or <code>transactionFormType=5</code> for V.</td></tr>
+          <tr><td>Decimal precision</td><td>Float rounding, commas, <code>$</code>, negatives, or empty <code>&lt;value/&gt;</code></td><td>Bare <code>BigInt</code> 4dp decimals (<code>0.0</code> to <code>999999999999.9999</code>); never emit negative or empty value tags.</td></tr>
+          <tr><td>SEC Sample Errata</td><td>Copying <code>&lt;rptOwnerCounrty&gt;</code> or <code>&lt;returnCopy&gt;</code> from sample ZIP</td><td>Validate strictly against the 8 official <code>.xsd.xml</code> files, not the buggy sample XMLs.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. Zero-Upload Security, Auto-Rescue &amp; CCC Redaction</h2>
+      <ul>
+        <li><strong>Unicode Auto-Rescue</strong>: Spreadsheet exports containing curly quotes, en/em dashes, NBSP, BOM, or <code>$</code> currency formatting are deterministically normalized to EDGAR-safe ASCII with an auditable rescue log.</li>
+        <li><strong>CCC &amp; PII Protection</strong>: <code>rptOwnerCcc</code> stays inside browser memory only and is masked as <code>********</code> across UI summaries, formula-safe CSV workpapers, and A4 Vector Audit PDFs — while preserving 10-digit CIKs, share/price figures, and ISO dates.</li>
+        <li><strong>Optional X0202 Wrapper</strong>: Export either raw <code>&lt;ownershipDocument&gt;</code> XML or an <code>&lt;edgarSubmission&gt;</code> (<code>X0202</code>) Base64 submission package ready for EDGAR <code>TEST</code> validation.</li>
+      </ul>
+
+      <div class="cta-box">
+        <a class="btn btn-primary" href="../">Open Form4Sheet Local Workbench</a>
+        <a class="btn btn-secondary" href="../form-3-4-5-transaction-codes-table-1-table-2/">Transaction Codes &amp; Table I/II</a>
+        <a class="btn btn-secondary" href="../sec-form-4-amendment-10b5-1-footnote-rules/">Form 4/A, 10b5-1 &amp; Footnotes</a>
+      </div>
+    </article>
+
+    <aside class="matrix-card" aria-label="Related Offline SEC Filing Utilities">
+      <h2>Related Offline SEC Filing Utility</h2>
+      <p>Need to compile annual registered fund sales and fee returns offline? Try <strong>EDGAR24F2 Local</strong> — our browser-local SEC Form 24F-2NT &amp; 24F-2NT/A multi-series XML v2.2 compiler with BigInt Section 6(b) fee reconciliation and 90-day CVFR late interest math.</p>
+      <a class="btn btn-secondary" href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">Open EDGAR24F2 Local (Form 24F-2)</a>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-nav" aria-label="Footer navigation">
+      <a href="../">Form4Sheet Workbench</a>
+      <a href="../form-3-4-5-transaction-codes-table-1-table-2/">Transaction Codes &amp; Table I/II</a>
+      <a href="../sec-form-4-amendment-10b5-1-footnote-rules/">Form 4/A, 10b5-1 &amp; Footnotes</a>
+      <a href="../edgar-onlineforms-vs-offline-form-4-xml/">OnlineForms vs. Offline XML</a>
+      <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR24F2 Local</a>
+    </nav>
+    <p>Independent offline utility — not affiliated with the U.S. SEC or EDGAR. Always run an EDGAR TEST submission before LIVE filing. Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a></p>
+  </footer>
+</body>
+</html>

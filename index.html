@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Form4Sheet Local — Offline SEC Form 3/4/5 XML Compiler</title>
+  <meta name="description" content="Compile &amp; validate SEC EDGAR Form 3, 4 &amp; 5 Ownership XML (v5.6 / X0508) locally in your browser from CSV. 8-XSD rules, masked CCC &amp; A4 audit PDF.">
+  <link rel="canonical" href="https://form4.deepfundai.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Form4Sheet Local — Offline SEC Form 3/4/5 XML Compiler">
+  <meta property="og:description" content="Browser-local SEC EDGAR Ownership XML v5.6 (X0508) CSV-to-XML compiler, Table I/II &amp; F1-F99 validator, and redacted A4 vector audit PDF.">
+  <meta property="og:url" content="https://form4.deepfundai.com/">
+  <meta property="og:image" content="https://form4.deepfundai.com/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='900' font-size='20' fill='%23ffffff'%3EF4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles-base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark">F4XML</span>
+        <span>Form4Sheet Local</span>
+        <span class="brand-sub">v1.0.0 · SEC v5.6 / X0508</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="pill pill-desktop" id="specPill">100% Browser-Local · connect-src 'none'</span>
+        <span class="pill pill-warn" id="statusPill">DIRTY · LOCKED</span>
+        <button type="button" class="btn btn-sm" id="btnPricing">Pricing ($49 / $129)</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btnClearRam">Clear RAM</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>SEC Form 3 / 4 / 5 Ownership XML Workbench (v5.6 · Release 26.4 / X0508)</h1>
+        <p>Zero-upload CSV-to-XML compiler for Section 16 filings (3, 3/A, 4, 4/A, 5, 5/A + X0202 envelope). Enforces all 8 official SEC XSDs, 21 EDGAR SUSPENSE rules, BigInt 4dp math, Unicode rescue &amp; redacted A4 audit PDF.</p>
+      </div>
+    </section>
+
+    <div class="disclaimer-banner" role="note">
+      UNOFFICIAL INDEPENDENT TOOL — Not affiliated with the U.S. SEC or EDGAR. Zero data leaves your browser. Always test via EDGAR TEST mode before LIVE filing.
+    </div>
+
+    <section class="profile-bar" aria-label="Preset and quick validation controls">
+      <div class="profile-bar-left">
+        <div class="profile-control">
+          <label for="presetSelect">Synthetic Preset:</label>
+          <select id="presetSelect" aria-label="Select built-in synthetic preset"></select>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnLoadPreset">Load Preset</button>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="btnValidateTop">Validate &amp; Auto-Rescue</button>
+      </div>
+    </section>
+
+    <div id="globalNotice" class="notice" hidden></div>
+
+    <nav class="tabs" role="tablist" aria-label="Workbench sections">
+      <button type="button" class="tab-btn active" id="tabBtnSetup" role="tab" aria-selected="true" data-tab="setup">1. Filing Setup &amp; Owners</button>
+      <button type="button" class="tab-btn" id="tabBtnTables" role="tab" aria-selected="false" data-tab="tables">2. Table I / II, CSV &amp; Footnotes</button>
+      <button type="button" class="tab-btn" id="tabBtnAudit" role="tab" aria-selected="false" data-tab="audit">3. Validation, XML &amp; A4 PDF</button>
+    </nav>
+
+    <section id="panelSetup" role="tabpanel" aria-labelledby="tabBtnSetup"></section>
+    <section id="panelTables" role="tabpanel" aria-labelledby="tabBtnTables" hidden></section>
+    <section id="panelAudit" role="tabpanel" aria-labelledby="tabBtnAudit" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="./sec-form-4-xml-compiler/">SEC Form 4 XML Compiler Guide</a>
+        <a href="./form-3-4-5-transaction-codes-table-1-table-2/">Form 3/4/5 Transaction Codes &amp; Tables</a>
+        <a href="./sec-form-4-amendment-10b5-1-footnote-rules/">Amendments, 10b5-1 &amp; Footnote Rules</a>
+        <a href="./edgar-onlineforms-vs-offline-form-4-xml/">OnlineForms vs Offline Form 4 XML</a>
+        <a href="https://edgar24f2.deepfundai.com/" rel="noopener">Sister Tool: EDGAR24F2 Local (Form 24F-2)</a>
+      </div>
+      <div>Form4Sheet Local v1.0.0 · 100% client-side static workbench · Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a> · Free preview mode (no payment collected online).</div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="pricingModal" role="dialog" aria-modal="true" aria-labelledby="pricingTitle" hidden>
+    <div class="modal-card">
+      <div class="card-head">
+        <h2 id="pricingTitle">Form4Sheet Local — Transparent Licensing (Free Preview Active)</h2>
+        <button type="button" class="btn btn-sm" id="btnClosePricing" aria-label="Close pricing dialog">Close (Esc)</button>
+      </div>
+      <div class="notice notice-ok" id="pricingModeBanner">
+        Current launch phase: <strong>Free Preview (v1.0.0)</strong>. All offline compiler, 8-XSD validator, and A4 audit PDF features are unlocked locally with zero payment collection.
+      </div>
+      <div class="pricing-grid">
+        <div class="price-tier">
+          <h4>Single-Filing Pack</h4>
+          <div class="price-num">$49</div>
+          <ul>
+            <li>One-time offline commercial license for an issuer filing cycle</li>
+            <li>Covers Forms 3, 3/A, 4, 4/A, 5, 5/A + X0202 envelope</li>
+            <li>100% browser-local execution, zero SEC credential upload</li>
+          </ul>
+        </div>
+        <div class="price-tier">
+          <h4>Firm Annual</h4>
+          <div class="price-num">$129/yr</div>
+          <ul>
+            <li>Unlimited issuer &amp; reporting-owner CIKs for law firms / paralegals</li>
+            <li>Batch CSV-to-XML, F1-F99 closure checks &amp; redacted A4 audit packs</li>
+            <li>Priority SEC EDGAR v5.6+ schema updates</li>
+          </ul>
+        </div>
+      </div>
+      <div class="toolbar">
+        <a class="btn btn-primary" id="btnInquiryMailto" href="mailto:support@deepfundai.com?subject=Form4Sheet%20Local%20License%20Inquiry">Email License Inquiry</a>
+        <button type="button" class="btn" id="btnCopyInquiry">Copy License Inquiry Template</button>
+      </div>
+      <p class="field-hint" id="copyInquiryStatus"></p>
+      <div class="disclaimer-box">
+        Pure client-side tool (<code>connect-src 'none'</code>). Online checkout is intentionally disabled during Free Preview. Press <strong>Escape</strong> to close.
+      </div>
+    </div>
+  </div>
+
+  <script src="./checkout-config.js"></script>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

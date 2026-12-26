@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Form 4/A Amendments, 10b5-1 Checkbox &amp; Footnote Rules</title>
+  <meta name="description" content="Avoid EDGAR suspensions on Form 3/A, 4/A &amp; 5/A filings. Check dateOfOriginalSubmission, aff10b5One checkbox rules, and F1-F99 footnote ID cross-links.">
+  <link rel="canonical" href="https://form4.deepfundai.com/sec-form-4-amendment-10b5-1-footnote-rules/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Form 4/A Amendments, 10b5-1 Checkbox &amp; Footnote Rules">
+  <meta property="og:description" content="Avoid EDGAR suspensions on Form 3/A, 4/A &amp; 5/A filings. Check dateOfOriginalSubmission, aff10b5One checkbox rules, and F1-F99 footnote ID cross-links.">
+  <meta property="og:url" content="https://form4.deepfundai.com/sec-form-4-amendment-10b5-1-footnote-rules/">
+  <meta property="og:image" content="https://form4.deepfundai.com/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Form 4/A Amendments, 10b5-1 Checkbox &amp; Footnote Rules">
+  <meta name="twitter:description" content="Avoid EDGAR suspensions on Form 3/A, 4/A &amp; 5/A filings. Check dateOfOriginalSubmission, aff10b5One checkbox rules, and F1-F99 footnote ID cross-links.">
+  <meta name="twitter:image" content="https://form4.deepfundai.com/og-cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='900' font-size='20' fill='%23ffffff'%3EF4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles-base.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="brand" href="../"><span class="brand-mark">F4XML</span><span>Form4Sheet Local</span><span class="brand-sub">SEC v5.6 / X0508</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="btn btn-primary" href="../">Open Workbench</a>
+        <a class="btn btn-secondary" href="../edgar-onlineforms-vs-offline-form-4-xml/">OnlineForms vs. XML</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-main">
+    <div class="callout-box" role="note">
+      Independent offline utility — not affiliated with, endorsed by, or operated by the U.S. SEC or EDGAR. Always confirm Rule 10b5-1 adoption dates with Section 16 counsel and run an EDGAR TEST check prior to LIVE filing.
+    </div>
+
+    <section class="seo-hero">
+      <h1>Form 3/A, 4/A &amp; 5/A Amendments, Rule 10b5-1 Checkbox &amp; F1–F99 Footnote Integrity</h1>
+      <p>Most EDGAR Ownership XML <code>SUSPENSE</code> rejections happen after the trade table looks right — caused by missing amendment dates, omitted Rule 10b5-1 flags, non-U.S. address code mismatches, or broken <code>F1..F99</code> footnote references under <strong>SEC Ownership XML v5.6 (Release 26.4 / X0508)</strong>.</p>
+    </section>
+
+    <article class="seo-card">
+      <h2>1. Amendment &amp; 10b5-1 Schema Requirements by Form Type</h2>
+      <table class="seo-table">
+        <thead>
+          <tr><th>Element</th><th>Forms 3 / 3/A</th><th>Forms 4 / 4/A &amp; 5 / 5/A</th><th>EDGAR Suspension Trigger</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>&lt;dateOfOriginalSubmission&gt;</code></td><td>Required on <code>3/A</code>; forbidden on <code>3</code></td><td>Required on <code>4/A</code> &amp; <code>5/A</code>; forbidden on <code>4</code> &amp; <code>5</code></td><td>Must appear immediately after <code>&lt;periodOfReport&gt;</code> in <code>YYYY-MM-DD</code>.</td></tr>
+          <tr><td><code>&lt;aff10b5One&gt;</code></td><td>Omit in Reduced Content</td><td><strong>Mandatory</strong> (<code>0</code> or <code>1</code>)</td><td>Omitting <code>aff10b5One</code> on Form 4/4A/5/5A fails XSD immediately.</td></tr>
+          <tr><td><code>&lt;notSubjectToSection16&gt;</code></td><td>Not present in schema</td><td>Must be <code>1</code> if zero transaction rows exist</td><td>Submitting zero transactions with exit flag <code>0</code> triggers server <code>SUSPENSE</code>.</td></tr>
+          <tr><td>Non-U.S. &amp; FPI Fields (v5.6)</td><td>Supported across all 6 forms</td><td><code>issuerForeignTradingSymbol</code> (&le;14), <code>rptOwnerCountry</code> (252 active)</td><td>Using any of 22 deprecated country codes (e.g., <code>I7</code>) triggers <code>SUSPENSE</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. F1–F99 Bidirectional Footnote Integrity &amp; Hidden Exclusions</h2>
+      <ul>
+        <li><strong>Strict ID pattern <code>^F([1-9]|[1-9][0-9])$</code></strong>: Valid IDs are <code>F1</code> through <code>F99</code> (maximum 99 footnotes, 1,000 characters each; <code>remarks</code> up to 2,000 characters). Zero-padded <code>F01</code> or lowercase <code>f1</code> fails XSD.</li>
+        <li><strong>Bidirectional closure</strong>: Every <code>&lt;footnoteId id="Fn"/&gt;</code> must match an existing <code>&lt;footnote id="Fn"&gt;</code>, and every defined footnote must be referenced at least once. Duplicate footnote IDs or duplicate references on the same field trigger <code>SUSPENSE</code>.</li>
+        <li><strong>Two No-Footnote Fields</strong>: Both derivative <code>transactionAcquiredDisposedCode</code> (<code>ACQ_DISP_NO_FOOT</code>) and Form 5 <code>transactionTimeliness</code> (<code>TRANSACTION_TIMELINESS_NOFOOT</code>) reject any <code>footnoteId</code>.</li>
+        <li><strong>Optional Numeric/Date Rule</strong>: Fields typed <code>OPT_NUMBER_WITH_FOOTNOTE</code> or <code>OPT_DATE_WITH_FOOTNOTE</code> (such as <code>transactionPricePerShare</code> on RSU vesting) must contain at least a <code>&lt;value&gt;</code> or a <code>&lt;footnoteId&gt;</code> — never an empty tag.</li>
+      </ul>
+
+      <div class="cta-box">
+        <a class="btn btn-primary" href="../">Check Amendments &amp; Footnotes Offline</a>
+        <a class="btn btn-secondary" href="../sec-form-4-xml-compiler/">Form 4 CSV-to-XML Guide</a>
+        <a class="btn btn-secondary" href="../form-3-4-5-transaction-codes-table-1-table-2/">Transaction Codes &amp; Table I/II</a>
+      </div>
+    </article>
+
+    <aside class="matrix-card" aria-label="Related Offline SEC Filing Utilities">
+      <h2>Related Offline SEC Filing Utility</h2>
+      <p>Handling registered investment company amendments too? <strong>EDGAR24F2 Local</strong> validates Form 24F-2NT/A incremental fee headers, 90-day CVFR late interest, and multi-series XML v2.2 packages 100% offline.</p>
+      <a class="btn btn-secondary" href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">Open EDGAR24F2 Local (Form 24F-2)</a>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-nav" aria-label="Footer navigation">
+      <a href="../">Form4Sheet Workbench</a>
+      <a href="../sec-form-4-xml-compiler/">XML Compiler Guide</a>
+      <a href="../form-3-4-5-transaction-codes-table-1-table-2/">Transaction Codes &amp; Table I/II</a>
+      <a href="../edgar-onlineforms-vs-offline-form-4-xml/">OnlineForms vs. Offline XML</a>
+      <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR24F2 Local</a>
+    </nav>
+    <p>Independent offline utility — not affiliated with the U.S. SEC or EDGAR. Always run an EDGAR TEST submission before LIVE filing. Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a></p>
+  </footer>
+</body>
+</html>

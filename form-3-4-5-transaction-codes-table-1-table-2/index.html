@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SEC Form 4 Transaction Codes &amp; Table I/II Schema Guide</title>
+  <meta name="description" content="Complete Section 16 reference for SEC Form 3, 4 &amp; 5 transaction codes (P, S, A, M, F, G, J), Table I/II derivative mapping, and X0508 XML constraints.">
+  <link rel="canonical" href="https://form4.deepfundai.com/form-3-4-5-transaction-codes-table-1-table-2/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SEC Form 4 Transaction Codes &amp; Table I/II Schema Guide">
+  <meta property="og:description" content="Complete Section 16 reference for SEC Form 3, 4 &amp; 5 transaction codes (P, S, A, M, F, G, J), Table I/II derivative mapping, and X0508 XML constraints.">
+  <meta property="og:url" content="https://form4.deepfundai.com/form-3-4-5-transaction-codes-table-1-table-2/">
+  <meta property="og:image" content="https://form4.deepfundai.com/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SEC Form 4 Transaction Codes &amp; Table I/II Schema Guide">
+  <meta name="twitter:description" content="Complete Section 16 reference for SEC Form 3, 4 &amp; 5 transaction codes (P, S, A, M, F, G, J), Table I/II derivative mapping, and X0508 XML constraints.">
+  <meta name="twitter:image" content="https://form4.deepfundai.com/og-cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='900' font-size='20' fill='%23ffffff'%3EF4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles-base.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="brand" href="../"><span class="brand-mark">F4XML</span><span>Form4Sheet Local</span><span class="brand-sub">SEC v5.6 / X0508</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="btn btn-primary" href="../">Open Workbench</a>
+        <a class="btn btn-secondary" href="../sec-form-4-amendment-10b5-1-footnote-rules/">4/A &amp; 10b5-1</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-main">
+    <div class="callout-box" role="note">
+      Independent offline utility — not affiliated with, endorsed by, or operated by the U.S. SEC or EDGAR. Verify all Section 16 reporting codes against official SEC Ownership XML Technical Specification v5.6 (Release 26.4 / X0508) before submission.
+    </div>
+
+    <section class="seo-hero">
+      <h1>SEC Form 3, 4 &amp; 5 Transaction Codes &amp; Table I / II Schema Reference</h1>
+      <p>The official SEC Ownership XML v5.6 (X0508) <code>TRANS_CODE_PICKLIST</code> accepts exactly <strong>18 transaction codes</strong>: <code>A, C, D, E, F, G, H, I, J, L, M, O, P, S, U, W, X, Z</code>. Two frequently misread Section 16 letters — <strong><code>K</code></strong> and <strong><code>V</code></strong> — are strictly illegal in <code>&lt;transactionCode&gt;</code> and cause immediate EDGAR schema rejection.</p>
+    </section>
+
+    <article class="seo-card">
+      <h2>1. High-Frequency Section 16 Codes &amp; Why K / V Fail XSD</h2>
+      <table class="seo-table">
+        <thead>
+          <tr><th>Code</th><th>Meaning</th><th>Schema / Compliance Note (v5.6 · X0508)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>P</code> / <code>S</code></td><td>Open-market or private purchase / sale</td><td>Standard Table I or II cash trade; verify <code>transactionAcquiredDisposedCode</code> (<code>A</code> vs <code>D</code>).</td></tr>
+          <tr><td><code>A</code> / <code>D</code></td><td>Grant, award, or disposition to issuer</td><td>Common for RSU/option awards and issuer buybacks under Rule 16b-3.</td></tr>
+          <tr><td><code>M</code> / <code>F</code></td><td>Derivative exercise/conversion &amp; tax withholding</td><td>Pair Table II <code>M</code> (disposed) with Table I <code>M</code> (acquired) and optional Table I <code>F</code> (tax shares).</td></tr>
+          <tr><td><code>G</code> / <code>L</code> / <code>W</code></td><td>Bona fide gift / small acquisition / will or descent</td><td><code>G</code> now triggers 2-business-day Form 4 reporting; <code>L</code> and <code>W</code> remain common on Form 5.</td></tr>
+          <tr><td><code>J</code> / <code>C</code> / <code>X</code></td><td>Other acquisition/disposition, conversion, exercise</td><td>Code <code>J</code> requires an explanatory footnote (<code>F1..F99</code>) detailing the transaction basis.</td></tr>
+          <tr><td><strong><code>K</code> (ILLEGAL)</strong></td><td>Equity swap indicator (rendered, not input)</td><td><strong>FATAL in XSD</strong>: enter the base transaction code and set <code>&lt;equitySwapInvolved&gt;1&lt;/equitySwapInvolved&gt;</code>; EDGAR renders <code>/K</code>.</td></tr>
+          <tr><td><strong><code>V</code> (ILLEGAL)</strong></td><td>Voluntary early Form 5 on Form 4 (rendered)</td><td><strong>FATAL in XSD</strong>: enter base code with <code>&lt;transactionFormType&gt;5&lt;/transactionFormType&gt;</code> and optional <code>&lt;transactionTimeliness&gt;&lt;value&gt;E&lt;/value&gt;&lt;/transactionTimeliness&gt;</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Table I vs. Table II Structural Constraints &amp; Hidden Traps</h2>
+      <ul>
+        <li><strong>Row limits</strong>: Maximum <code>30</code> rows in <code>nonDerivativeTable</code> and <code>30</code> rows in <code>derivativeTable</code> (<code>60</code> combined per XML file); up to <code>10</code> joint reporting owners with unique 10-digit CIKs.</li>
+        <li><strong>Strict Shares vs. Dollar Value XOR (<code>cm(4)/(6)/(7)</code>)</strong>: Each row's post-transaction amount and derivative transaction amount must provide <em>either</em> share count <em>or</em> dollar value — never both and never neither.</li>
+        <li><strong>Ownership Form Rule (<code>cm(5)</code>)</strong>: Direct ownership (<code>D</code>) must omit <code>&lt;natureOfOwnership&gt;</code>; indirect ownership (<code>I</code>) requires <code>&lt;natureOfOwnership&gt;</code> (max 100 chars).</li>
+        <li><strong>Form 3 / 3/A Derivative Difference</strong>: Initial ownership filings omit <code>postTransactionAmounts</code> on derivative holdings as well as <code>aff10b5One</code> and <code>notSubjectToSection16</code>.</li>
+        <li><strong>Forbidden Footnote Trap</strong>: Derivative <code>transactionAcquiredDisposedCode</code> (<code>ACQ_DISP_NO_FOOT</code>) strictly forbids any <code>&lt;footnoteId&gt;</code>; attaching one fails XSD validation.</li>
+      </ul>
+
+      <div class="cta-box">
+        <a class="btn btn-primary" href="../">Validate Table I &amp; II in Workbench</a>
+        <a class="btn btn-secondary" href="../sec-form-4-xml-compiler/">Form 4 CSV-to-XML Guide</a>
+        <a class="btn btn-secondary" href="../edgar-onlineforms-vs-offline-form-4-xml/">OnlineForms vs. Offline XML</a>
+      </div>
+    </article>
+
+    <aside class="matrix-card" aria-label="Related Offline SEC Filing Utilities">
+      <h2>Related Offline SEC Filing Utility</h2>
+      <p>Preparing 1940 Act registered fund fee filings alongside Section 16 reports? Use <strong>EDGAR24F2 Local</strong> to compile SEC Form 24F-2NT &amp; 24F-2NT/A multi-series XML v2.2 packages offline in browser RAM.</p>
+      <a class="btn btn-secondary" href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">Open EDGAR24F2 Local (Form 24F-2)</a>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-nav" aria-label="Footer navigation">
+      <a href="../">Form4Sheet Workbench</a>
+      <a href="../sec-form-4-xml-compiler/">XML Compiler Guide</a>
+      <a href="../sec-form-4-amendment-10b5-1-footnote-rules/">Form 4/A, 10b5-1 &amp; Footnotes</a>
+      <a href="../edgar-onlineforms-vs-offline-form-4-xml/">OnlineForms vs. Offline XML</a>
+      <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR24F2 Local</a>
+    </nav>
+    <p>Independent offline utility — not affiliated with the U.S. SEC or EDGAR. Always run an EDGAR TEST submission before LIVE filing. Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a></p>
+  </footer>
+</body>
+</html>
