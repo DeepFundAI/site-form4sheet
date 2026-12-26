@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Validator Field Helpers (Footnotes, Control Chars, OPT_NUMBER/DATE, Coding, Ownership).
+// Form4Sheet Local v1.0.1 — Validator Field Helpers (Footnotes, Control Chars, Non-ASCII, OPT_NUMBER/DATE, Coding, Ownership).
 import {
   VALID_TRANS_CODES, FORBIDDEN_LEGACY_CODES, LIMITS, XSD_PATTERNS
 } from './sec-ownership-spec.mjs';
@@ -9,6 +9,21 @@ import {
 export function hasBadControlChars(raw, allowNewlines = false) {
   const s = String(raw ?? '');
   return allowNewlines ? /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(s) : /[\x00-\x1F\x7F]/.test(s);
+}
+
+export function findNonAsciiCodePoints(raw, allowNewlines = false) {
+  const s = String(raw ?? '');
+  const hits = [];
+  for (const ch of s) {
+    const cp = ch.codePointAt(0);
+    if (cp === 0x0A && allowNewlines) continue;
+    if (cp < 0x20 || cp === 0x7F) continue;
+    if (cp > 0x7E) {
+      hits.push(`U+${cp.toString(16).toUpperCase().padStart(4, '0')}`);
+      if (hits.length >= 5) break;
+    }
+  }
+  return hits;
 }
 
 export function normalizeFootnoteRefList(val) {
@@ -45,6 +60,10 @@ export function checkStringField(raw, scope, field, opts, addFinding) {
   const s = String(raw ?? '');
   if (hasBadControlChars(s, Boolean(opts.allowNewlines))) {
     addFinding('FATAL', 'CONTROL_CHAR', scope, field, 'Contains forbidden ASCII control characters.');
+  }
+  const nonAscii = findNonAsciiCodePoints(s, Boolean(opts.allowNewlines));
+  if (nonAscii.length > 0) {
+    addFinding('FATAL', 'NON_ASCII_CHAR', scope, field, `${opts.label || field} contains residual non-ASCII character(s) after Auto-Rescue (${nonAscii.join(', ')}). Replace with printable ASCII (0x20-0x7E).`);
   }
   if (opts.required && !s.trim()) {
     addFinding('FATAL', 'REQUIRED_FIELD', scope, field, `${opts.label || field} is required.`);

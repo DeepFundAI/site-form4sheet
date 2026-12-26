@@ -1,9 +1,9 @@
-// Form4Sheet Local v1.0.0 Free Preview configuration.
+// Form4Sheet Local v1.0.1 Free Preview configuration.
 // Hard-locked to free_preview: checkoutEnabled/salesEnabled/paymentsEnabled = false, zero external network calls.
 window.FORM4SHEET_CHECKOUT_CONFIG = Object.freeze({
   productSlug: 'form4sheet-local',
   productName: 'Form4Sheet Local',
-  version: '1.0.0',
+  version: '1.0.1',
   specVersion: 'v5.6 (EDGAR Release 26.4 · X0508 alias)',
   launchPhase: 'free_preview',
   checkoutEnabled: false,

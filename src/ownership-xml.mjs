@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Canonical SEC EDGAR Ownership XML v5.6 (Release 26.4) & X0202 edgarSubmission Serializer.
+// Form4Sheet Local v1.0.1 — Canonical SEC EDGAR Ownership XML v5.6 (Release 26.4) & X0202 edgarSubmission Serializer.
 // Strictly follows 8 official .xsd.xml xs:sequence orders, omits all Reduced Content NA tags & <returnCopy>,
 // emits single-line <tag>value</tag> with zero <?xml-stylesheet?> processing instructions.
 import { getFormFamily, isAmendment } from './sec-ownership-spec.mjs';
@@ -76,7 +76,7 @@ function serializeOwner(o) {
   out.push(tag('      ', 'rptOwnerCik', String(o.rptOwnerCik ?? '').trim().padStart(10, '0')));
   if (String(o.rptOwnerCcc ?? '').trim()) out.push(tag('      ', 'rptOwnerCcc', o.rptOwnerCcc));
   out.push('    </reportingOwnerId>');
-  const hasAddr = Boolean(o.includeAddress || o.rptOwnerStreet1 || o.rptOwnerStreet2 || o.rptOwnerCity || o.rptOwnerState || o.rptOwnerCountry || o.rptOwnerNonUSStateTerritory || o.rptOwnerZipCode);
+  const hasAddr = o.includeAddress === true;
   if (hasAddr) {
     out.push('    <reportingOwnerAddress>');
     out.push(tag('      ', 'rptOwnerNonUSAddressFlag', boolVal(o.rptOwnerNonUSAddressFlag)));
@@ -222,7 +222,10 @@ export function buildEdgarSubmissionXml(f, primaryXml) {
     if (String(env.contactEmailAddress ?? '').trim()) out.push(tag('    ', 'contactEmailAddress', env.contactEmailAddress));
     out.push('  </pointOfContact>');
   }
-  const emails = (env.notificationEmails || []).map((x) => String(x || '').trim()).filter(Boolean);
+  const rawEmails = Array.isArray(env.notificationEmails)
+    ? env.notificationEmails
+    : String(env.notificationEmails ?? '').split(/[\r\n,;]+/);
+  const emails = rawEmails.map((x) => String(x || '').trim()).filter(Boolean);
   if (emails.length > 0) {
     out.push('  <notificationAddresses>');
     for (const em of emails) out.push(tag('    ', 'notificationEmailAddress', em));

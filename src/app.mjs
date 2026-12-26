@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Main Browser Controller (Dirty Lock, Clear RAM, Pricing Modal, 0-pageerror Boundary).
+// Form4Sheet Local v1.0.1 — Main Browser Controller (Dirty Lock, Clear RAM, Pricing Modal, 0-pageerror Boundary).
 import { PRESET_META, loadPreset, createEmptyFiling } from './samples.mjs';
 import { rescueOwnershipFiling } from './ownership-rescue.mjs';
 import { validateOwnershipFiling } from './ownership-validator.mjs';
@@ -11,7 +11,7 @@ import { renderTablesTab } from './ui-tables-tab.mjs';
 import { renderAuditTab } from './ui-audit-tab.mjs';
 
 const DEFAULT_CFG = Object.freeze({
-  productSlug: 'form4sheet-local', productName: 'Form4Sheet Local', version: '1.0.0',
+  productSlug: 'form4sheet-local', productName: 'Form4Sheet Local', version: '1.0.1',
   launchPhase: 'free_preview', checkoutEnabled: false, salesEnabled: false, paymentsEnabled: false,
   checkoutUrl: '', supportEmail: 'support@deepfundai.com',
   plans: [
@@ -184,7 +184,13 @@ function init() {
       sel.innerHTML = PRESET_META.map((p) => `<option value="${p.id}">${p.label}</option>`).join('');
     }
     document.getElementById('btnLoadPreset')?.addEventListener('click', () => {
-      state.filing = loadPreset(sel.value);
+      const loaded = loadPreset(sel.value);
+      for (const o of (loaded.reportingOwners || [])) {
+        if (o.rptOwnerStreet1 || o.rptOwnerStreet2 || o.rptOwnerCity || o.rptOwnerState || o.rptOwnerCountry || o.rptOwnerNonUSStateTerritory || o.rptOwnerZipCode) {
+          o.includeAddress = true;
+        }
+      }
+      state.filing = loaded;
       clearNotice();
       markDirty(true);
       showNotice('warn', `Loaded synthetic preset "${sel.value}". Click Validate & Auto-Rescue to inspect and unlock exports.`);

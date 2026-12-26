@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Tab 1 UI: Filing Header, Issuer, Reporting Owners (1..10), Signatures (1..10) & X0202 Envelope.
+// Form4Sheet Local v1.0.1 — Tab 1 UI: Filing Header, Issuer, Reporting Owners (1..10), Signatures (1..10) & X0202 Envelope.
 import { SUBMISSION_TYPES, getFormFamily, isAmendment } from './sec-ownership-spec.mjs';
 import { US_STATE_LIST, US_STATE_LABELS, ACTIVE_COUNTRY_LIST, COMMON_COUNTRY_LABELS } from './sec-geo-codes.mjs';
 
@@ -49,8 +49,8 @@ export function renderSetupTab(container, filing, onMutate) {
         <label class="toggle-label"><input type="checkbox" data-owner="${i}" data-bool="isOther"${o.isOther ? ' checked' : ''}> Other</label>
       </div>
       <div class="form-grid-2 mt-12">
-        <div class="field"><label>Officer Title (required if Officer, <=30)</label><input data-owner="${i}" data-field="officerTitle" value="${escHtml(o.officerTitle)}" placeholder="Chief Financial Officer"></div>
-        <div class="field"><label>Other Text (required if Other, <=30)</label><input data-owner="${i}" data-field="otherText" value="${escHtml(o.otherText)}" placeholder="Former Director"></div>
+        <div class="field"><label>Officer Title (required if Officer, <=30)</label><input data-owner="${i}" data-field="officerTitle" value="${escHtml(o.officerTitle)}" placeholder="Chief Financial Officer"${!o.isOfficer && !o.officerTitle ? ' disabled' : ''}></div>
+        <div class="field"><label>Other Text (required if Other, <=30)</label><input data-owner="${i}" data-field="otherText" value="${escHtml(o.otherText)}" placeholder="Former Director"${!o.isOther && !o.otherText ? ' disabled' : ''}></div>
       </div>
     </div>`).join('');
 
@@ -104,23 +104,63 @@ export function renderSetupTab(container, filing, onMutate) {
         <div class="field"><label>EDGAR Mode</label><select data-env="testOrLive"><option value="TEST"${env.testOrLive === 'TEST' ? ' selected' : ''}>TEST (Recommended)</option><option value="LIVE"${env.testOrLive === 'LIVE' ? ' selected' : ''}>LIVE</option></select></div>
         <div class="field"><label>Primary Doc Name (.xml, <=32)</label><input data-env="primaryDocName" value="${escHtml(env.primaryDocName)}" placeholder="ownership.xml"></div>
         <div class="field"><label>Contact Name (<=30)</label><input data-env="contactName" value="${escHtml(env.contactName)}"></div>
+        <div class="field"><label>Contact Phone (<=20)</label><input data-env="contactPhoneNumber" value="${escHtml(env.contactPhoneNumber)}" placeholder="555-010-2026"></div>
         <div class="field"><label>Contact Email (<=80)</label><input data-env="contactEmailAddress" value="${escHtml(env.contactEmailAddress)}"></div>
+        <div class="field"><label>Primary Doc Description (<=255)</label><input data-env="primaryDocDescription" value="${escHtml(env.primaryDocDescription)}" placeholder="Form 4 Primary Ownership Document"></div>
+      </div>
+      <div class="field mt-12">
+        <label>Notification Emails (max 30, <=80 chars each, comma/newline-separated)</label>
+        <textarea data-env-list="notificationEmails" placeholder="alerts@example.com">${escHtml((Array.isArray(env.notificationEmails) ? env.notificationEmails : []).join(', '))}</textarea>
       </div>` : '<p class="field-hint">Enable to wrap primary ownershipDocument XML in Base64 inside an official edgarSubmission (X0202) submission envelope.</p>'}
     </div>`;
 
   container.oninput = (ev) => {
     const t = ev.target;
+    if (t.tagName === 'SELECT' || t.type === 'checkbox') return;
     if (t.dataset.root) { filing[t.dataset.root] = t.value; onMutate(false); }
     else if (t.dataset.issuer) { filing.issuer[t.dataset.issuer] = t.value; onMutate(false); }
     else if (t.dataset.owner !== undefined && t.dataset.field) { filing.reportingOwners[Number(t.dataset.owner)][t.dataset.field] = t.value; onMutate(false); }
     else if (t.dataset.sig !== undefined && t.dataset.field) { filing.signatures[Number(t.dataset.sig)][t.dataset.field] = t.value; onMutate(false); }
     else if (t.dataset.env) { filing.envelope[t.dataset.env] = t.value; onMutate(false); }
+    else if (t.dataset.envList === 'notificationEmails') {
+      filing.envelope.notificationEmails = t.value.split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
+      onMutate(false);
+    }
   };
   container.onchange = (ev) => {
     const t = ev.target;
-    if (t.dataset.root === 'documentType') { filing.documentType = t.value; onMutate(true); }
+    if (t.dataset.root === 'documentType') {
+      filing.documentType = t.value;
+      if (!isAmendment(t.value)) {
+        filing.dateOfOriginalSubmission = '';
+        const origEl = container.querySelector('#origSubDate');
+        if (origEl) { origEl.value = ''; origEl.disabled = true; }
+      }
+      onMutate(true);
+    }
     else if (t.dataset.rootBool) { filing[t.dataset.rootBool] = t.checked; onMutate(false); }
-    else if (t.dataset.owner !== undefined && t.dataset.bool) { filing.reportingOwners[Number(t.dataset.owner)][t.dataset.bool] = t.checked; onMutate(true); }
+    else if (t.dataset.owner !== undefined && t.dataset.bool) {
+      const owner = filing.reportingOwners[Number(t.dataset.owner)];
+      const key = t.dataset.bool;
+      owner[key] = t.checked;
+      if (key === 'includeAddress' && !t.checked) {
+        owner.rptOwnerStreet1 = '';
+        owner.rptOwnerStreet2 = '';
+        owner.rptOwnerCity = '';
+        owner.rptOwnerState = '';
+        owner.rptOwnerNonUSStateTerritory = '';
+        owner.rptOwnerCountry = '';
+        owner.rptOwnerZipCode = '';
+      } else if (key === 'rptOwnerNonUSAddressFlag') {
+        if (t.checked) owner.rptOwnerState = '';
+        else { owner.rptOwnerCountry = ''; owner.rptOwnerNonUSStateTerritory = ''; }
+      } else if (key === 'isOfficer' && !t.checked) {
+        owner.officerTitle = '';
+      } else if (key === 'isOther' && !t.checked) {
+        owner.otherText = '';
+      }
+      onMutate(true);
+    }
     else if (t.dataset.envBool) { filing.envelope[t.dataset.envBool] = t.checked; onMutate(true); }
     else if (t.tagName === 'SELECT') {
       if (t.dataset.owner !== undefined && t.dataset.field) filing.reportingOwners[Number(t.dataset.owner)][t.dataset.field] = t.value;

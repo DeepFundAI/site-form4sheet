@@ -1,5 +1,5 @@
-// Form4Sheet Local v1.0.0 — Tab 3 UI: Dirty-Lock Banner, KPI Totals, Rescue Log, Findings & Locked Exports (XML / X0202 / CSV / A4 PDF).
-import { formatSharesDisplay, formatUsd2dpDisplay, redactPiiInText } from './ownership-math-pii.mjs';
+// Form4Sheet Local v1.0.1 — Tab 3 UI: Dirty-Lock Banner, KPI Totals, Rescue Log, Findings & Locked Exports (XML / X0202 / CSV / A4 PDF).
+import { formatSharesDisplay, formatUsd2dpDisplay, redactOwnershipXmlPreview } from './ownership-math-pii.mjs';
 import { escHtml } from './ui-setup-tab.mjs';
 
 export function renderAuditTab(container, state, handlers) {
@@ -32,7 +32,7 @@ export function renderAuditTab(container, state, handlers) {
     </tr>`).join('');
 
   const previewXml = canExport && state.lastXml
-    ? redactPiiInText(state.lastXml, v.redactOpts)
+    ? redactOwnershipXmlPreview(state.lastXml, v.redactOpts)
     : 'Validate a READY filing to preview canonical Reduced Content ownershipDocument XML (CCC is masked ******** in preview).';
 
   container.innerHTML = `

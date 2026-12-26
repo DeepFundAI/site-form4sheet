@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Pure-JS A4 Redacted Vector Audit PDF Pack.
+// Form4Sheet Local v1.0.1 — Pure-JS A4 Redacted Vector Audit PDF Pack.
 // Red top unofficial SEC banner, masked ******** CCC, wrapTextToWidth(535pt) proving maxX1 <= 571.0 pt, keepWithNext, overflow box.
 import {
   lineCmd, rectCmd, txtCmd, rightTxtCmd, clipTextToWidth, diagonalWatermarkCmd, wrapTextToWidth, assemblePdf
@@ -26,7 +26,7 @@ function createPageCtx(metaLine, statusLabel) {
     cmds.push('0.76 0.11 0.14 rg', rectCmd(MARGIN_L, 20, CONTENT_W, 18, true), '1 1 1 rg');
     cmds.push(txtCmd('F2', 6.1, MARGIN_L + 8, 32, 'UNOFFICIAL SEC FORM 3/4/5 AUDIT PACK - NOT AFFILIATED WITH THE U.S. SEC OR EDGAR'));
     cmds.push('0.06 0.17 0.31 rg', rectCmd(MARGIN_L, 42, CONTENT_W, 28, true), '1 1 1 rg');
-    cmds.push(txtCmd('F2', 8.8, MARGIN_L + 10, 56, 'Form4Sheet Local v1.0.0 - SEC Ownership XML v5.6 (X0508) Redacted Audit Pack'));
+    cmds.push(txtCmd('F2', 8.8, MARGIN_L + 10, 56, 'Form4Sheet Local v1.0.1 - SEC Ownership XML v5.6 (X0508) Redacted Audit Pack'));
     cmds.push(txtCmd('F1', 6.4, MARGIN_L + 10, 66, clipTextToWidth('F1', 6.4, metaLine, 425)));
     cmds.push(rightTxtCmd('F2', 7.1, MARGIN_L + CONTENT_W - 10, 56, `STATUS: ${statusLabel}`), '0 0 0 rg');
     pages.push({ cmds });
@@ -123,7 +123,7 @@ export function buildForm4SheetAuditPdfBytes(validation) {
   ctx.sectionHeader(`${secNo++}. Reporting Owners (CCC Masked & Street PII Redacted)`, 30);
   for (const [idx, o] of (f.reportingOwners || []).entries()) {
     const roles = [o.isDirector && 'Director', o.isOfficer && `Officer(${o.officerTitle || '?'})`, o.isTenPercentOwner && '10%Owner', o.isOther && `Other(${o.otherText || '?'})`].filter(Boolean).join(', ') || 'NONE';
-    const geo = o.includeAddress ? (o.rptOwnerNonUSAddressFlag ? `Non-US: ${o.rptOwnerCountry || '?'} / ${o.rptOwnerNonUSStateTerritory || '-'}` : `US: ${o.rptOwnerState || '?'}`) : 'Address omitted (EDGAR CIK lookup)';
+    const geo = o.includeAddress === true ? (o.rptOwnerNonUSAddressFlag ? `Non-US: ${o.rptOwnerCountry || '?'} / ${o.rptOwnerNonUSStateTerritory || '-'}` : `US: ${o.rptOwnerState || '?'}`) : 'Address omitted (EDGAR CIK lookup)';
     ctx.drawWrappedLines('F1', 6.6, `Owner #${idx + 1}: CIK ${safeCikDisplay(o.rptOwnerCik)} | CCC ******** | Roles: ${redactPiiInText(roles, ro)} | ${redactPiiInText(geo, ro)}`);
   }
 

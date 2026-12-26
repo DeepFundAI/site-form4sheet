@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Tab 2 UI: CSV Import/Template, Table I (Non-Derivative), Table II (Derivative) & Footnotes/Remarks.
+// Form4Sheet Local v1.0.1 — Tab 2 UI: CSV Import/Template, Table I (Non-Derivative), Table II (Derivative) & Footnotes/Remarks.
 import { getFormFamily } from './sec-ownership-spec.mjs';
 import { importOwnershipCsv, STARTER_CSV_TEMPLATE } from './csv-codec.mjs';
 import { escHtml } from './ui-setup-tab.mjs';
@@ -18,10 +18,10 @@ export function renderTablesTab(container, filing, onMutate, onNotify) {
       <td data-label="Date"><input data-tbl="nd" data-idx="${i}" data-field="transactionDate" value="${escHtml(e.transactionDate)}" placeholder="YYYY-MM-DD"${e.kind === 'holding' ? ' disabled' : ''}></td>
       <td data-label="Code"><input data-tbl="nd" data-idx="${i}" data-field="transactionCode" value="${escHtml(e.transactionCode)}" placeholder="P/S/A/M"${e.kind === 'holding' ? ' disabled' : ''}></td>
       <td data-label="Shares"><input data-tbl="nd" data-idx="${i}" data-field="transactionShares" value="${escHtml(e.transactionShares)}"${e.kind === 'holding' ? ' disabled' : ''}></td>
-      <td data-label="Price / Fn"><input data-tbl="nd" data-idx="${i}" data-field="transactionPricePerShare" value="${escHtml(e.transactionPricePerShare)}" placeholder="0 or Fn"${e.kind === 'holding' ? ' disabled' : ''}><input class="mt-12" data-tbl="nd" data-idx="${i}" data-fn="transactionPricePerShare" value="${escHtml(fnStr(e, 'transactionPricePerShare'))}" placeholder="Fn e.g. F1"></td>
+      <td data-label="Price / Fn"><div class="cell-stack"><input data-tbl="nd" data-idx="${i}" data-field="transactionPricePerShare" value="${escHtml(e.transactionPricePerShare)}" placeholder="0 or Fn"${e.kind === 'holding' ? ' disabled' : ''}><input data-tbl="nd" data-idx="${i}" data-fn="transactionPricePerShare" value="${escHtml(fnStr(e, 'transactionPricePerShare'))}" placeholder="Fn e.g. F1"${e.kind === 'holding' ? ' disabled' : ''}></div></td>
       <td data-label="A/D"><select data-tbl="nd" data-idx="${i}" data-field="transactionAcquiredDisposedCode"${e.kind === 'holding' ? ' disabled' : ''}><option value="">-</option><option value="A"${e.transactionAcquiredDisposedCode === 'A' ? ' selected' : ''}>A</option><option value="D"${e.transactionAcquiredDisposedCode === 'D' ? ' selected' : ''}>D</option></select></td>
       <td data-label="Post Shares"><input data-tbl="nd" data-idx="${i}" data-field="sharesOwnedFollowingTransaction" value="${escHtml(e.sharesOwnedFollowingTransaction)}"></td>
-      <td data-label="D/I &amp; Nature"><select data-tbl="nd" data-idx="${i}" data-field="directOrIndirectOwnership"><option value="D"${e.directOrIndirectOwnership === 'D' ? ' selected' : ''}>D</option><option value="I"${e.directOrIndirectOwnership === 'I' ? ' selected' : ''}>I</option></select><input class="mt-12" data-tbl="nd" data-idx="${i}" data-field="natureOfOwnership" value="${escHtml(e.natureOfOwnership)}" placeholder="If Indirect"></td>
+      <td data-label="D/I &amp; Nature"><div class="cell-stack"><select data-tbl="nd" data-idx="${i}" data-field="directOrIndirectOwnership"><option value="D"${e.directOrIndirectOwnership === 'D' ? ' selected' : ''}>D</option><option value="I"${e.directOrIndirectOwnership === 'I' ? ' selected' : ''}>I</option></select><input data-tbl="nd" data-idx="${i}" data-field="natureOfOwnership" value="${escHtml(e.natureOfOwnership)}" placeholder="If Indirect"${e.directOrIndirectOwnership === 'D' && !e.natureOfOwnership ? ' disabled' : ''}></div></td>
       <td data-label="Act"><button type="button" class="btn btn-sm btn-danger" data-act="del-nd" data-idx="${i}">Del</button></td>
     </tr>`).join('');
 
@@ -29,12 +29,13 @@ export function renderTablesTab(container, filing, onMutate, onNotify) {
     <tr>
       <td data-label="Kind"><select data-tbl="d" data-idx="${i}" data-field="kind"><option value="transaction"${e.kind === 'transaction' ? ' selected' : ''}>Tx</option><option value="holding"${e.kind === 'holding' ? ' selected' : ''}>Holding</option></select></td>
       <td data-label="Derivative"><input data-tbl="d" data-idx="${i}" data-field="securityTitle" value="${escHtml(e.securityTitle)}"></td>
-      <td data-label="Conv Px / Fn"><input data-tbl="d" data-idx="${i}" data-field="conversionOrExercisePrice" value="${escHtml(e.conversionOrExercisePrice)}" placeholder="Strike"><input class="mt-12" data-tbl="d" data-idx="${i}" data-fn="conversionOrExercisePrice" value="${escHtml(fnStr(e, 'conversionOrExercisePrice'))}" placeholder="Fn e.g. F1"></td>
-      <td data-label="Tx Date / Code"><input data-tbl="d" data-idx="${i}" data-field="transactionDate" value="${escHtml(e.transactionDate)}" placeholder="YYYY-MM-DD"${e.kind === 'holding' ? ' disabled' : ''}><input class="mt-12" data-tbl="d" data-idx="${i}" data-field="transactionCode" value="${escHtml(e.transactionCode)}" placeholder="A/M/C"${e.kind === 'holding' ? ' disabled' : ''}></td>
-      <td data-label="Shares / A/D"><input data-tbl="d" data-idx="${i}" data-field="transactionShares" value="${escHtml(e.transactionShares)}"${e.kind === 'holding' ? ' disabled' : ''}><select class="mt-12" data-tbl="d" data-idx="${i}" data-field="transactionAcquiredDisposedCode"${e.kind === 'holding' ? ' disabled' : ''}><option value="">-</option><option value="A"${e.transactionAcquiredDisposedCode === 'A' ? ' selected' : ''}>A</option><option value="D"${e.transactionAcquiredDisposedCode === 'D' ? ' selected' : ''}>D</option></select></td>
-      <td data-label="Exer / Exp"><input data-tbl="d" data-idx="${i}" data-field="exerciseDate" value="${escHtml(e.exerciseDate)}" placeholder="Exer YYYY-MM-DD"><input class="mt-12" data-tbl="d" data-idx="${i}" data-fn="exerciseDate" value="${escHtml(fnStr(e, 'exerciseDate'))}" placeholder="Exer Fn"><input class="mt-12" data-tbl="d" data-idx="${i}" data-field="expirationDate" value="${escHtml(e.expirationDate)}" placeholder="Exp YYYY-MM-DD"></td>
-      <td data-label="Underlying"><input data-tbl="d" data-idx="${i}" data-field="underlyingSecurityTitle" value="${escHtml(e.underlyingSecurityTitle)}" placeholder="Common Stock"><input class="mt-12" data-tbl="d" data-idx="${i}" data-field="underlyingSecurityShares" value="${escHtml(e.underlyingSecurityShares)}" placeholder="Underlying Qty"></td>
-      <td data-label="Post &amp; D/I">${fam === '3' ? '<span class="field-hint">Omitted on Form 3</span>' : `<input data-tbl="d" data-idx="${i}" data-field="sharesOwnedFollowingTransaction" value="${escHtml(e.sharesOwnedFollowingTransaction)}" placeholder="Post Qty">`}<select class="mt-12" data-tbl="d" data-idx="${i}" data-field="directOrIndirectOwnership"><option value="D"${e.directOrIndirectOwnership === 'D' ? ' selected' : ''}>D</option><option value="I"${e.directOrIndirectOwnership === 'I' ? ' selected' : ''}>I</option></select></td>
+      <td data-label="Conv Px / Fn"><div class="cell-stack"><input data-tbl="d" data-idx="${i}" data-field="conversionOrExercisePrice" value="${escHtml(e.conversionOrExercisePrice)}" placeholder="Strike"><input data-tbl="d" data-idx="${i}" data-fn="conversionOrExercisePrice" value="${escHtml(fnStr(e, 'conversionOrExercisePrice'))}" placeholder="Fn e.g. F1"></div></td>
+      <td data-label="Tx Date / Code"><div class="cell-stack"><input data-tbl="d" data-idx="${i}" data-field="transactionDate" value="${escHtml(e.transactionDate)}" placeholder="YYYY-MM-DD"${e.kind === 'holding' ? ' disabled' : ''}><input data-tbl="d" data-idx="${i}" data-field="transactionCode" value="${escHtml(e.transactionCode)}" placeholder="A/M/C"${e.kind === 'holding' ? ' disabled' : ''}></div></td>
+      <td data-label="Shares / A/D"><div class="cell-stack"><input data-tbl="d" data-idx="${i}" data-field="transactionShares" value="${escHtml(e.transactionShares)}"${e.kind === 'holding' ? ' disabled' : ''}><select data-tbl="d" data-idx="${i}" data-field="transactionAcquiredDisposedCode"${e.kind === 'holding' ? ' disabled' : ''}><option value="">-</option><option value="A"${e.transactionAcquiredDisposedCode === 'A' ? ' selected' : ''}>A</option><option value="D"${e.transactionAcquiredDisposedCode === 'D' ? ' selected' : ''}>D</option></select></div></td>
+      <td data-label="Tx Px / Fn"><div class="cell-stack"><input data-tbl="d" data-idx="${i}" data-field="transactionPricePerShare" value="${escHtml(e.transactionPricePerShare)}" placeholder="Tx Px / 0"${e.kind === 'holding' ? ' disabled' : ''}><input data-tbl="d" data-idx="${i}" data-fn="transactionPricePerShare" value="${escHtml(fnStr(e, 'transactionPricePerShare'))}" placeholder="Tx Px Fn"${e.kind === 'holding' ? ' disabled' : ''}></div></td>
+      <td data-label="Exer / Exp"><div class="cell-stack"><input data-tbl="d" data-idx="${i}" data-field="exerciseDate" value="${escHtml(e.exerciseDate)}" placeholder="Exer YYYY-MM-DD"><input data-tbl="d" data-idx="${i}" data-fn="exerciseDate" value="${escHtml(fnStr(e, 'exerciseDate'))}" placeholder="Exer Fn"><input data-tbl="d" data-idx="${i}" data-field="expirationDate" value="${escHtml(e.expirationDate)}" placeholder="Exp YYYY-MM-DD"><input data-tbl="d" data-idx="${i}" data-fn="expirationDate" value="${escHtml(fnStr(e, 'expirationDate'))}" placeholder="Exp Fn"></div></td>
+      <td data-label="Underlying"><div class="cell-stack"><input data-tbl="d" data-idx="${i}" data-field="underlyingSecurityTitle" value="${escHtml(e.underlyingSecurityTitle)}" placeholder="Common Stock"><input data-tbl="d" data-idx="${i}" data-field="underlyingSecurityShares" value="${escHtml(e.underlyingSecurityShares)}" placeholder="Underlying Qty"></div></td>
+      <td data-label="Post &amp; D/I"><div class="cell-stack">${fam === '3' ? '<span class="field-hint">Omitted on Form 3</span>' : `<input data-tbl="d" data-idx="${i}" data-field="sharesOwnedFollowingTransaction" value="${escHtml(e.sharesOwnedFollowingTransaction)}" placeholder="Post Qty">`}<select data-tbl="d" data-idx="${i}" data-field="directOrIndirectOwnership"><option value="D"${e.directOrIndirectOwnership === 'D' ? ' selected' : ''}>D</option><option value="I"${e.directOrIndirectOwnership === 'I' ? ' selected' : ''}>I</option></select><input data-tbl="d" data-idx="${i}" data-field="natureOfOwnership" value="${escHtml(e.natureOfOwnership)}" placeholder="If Indirect"${e.directOrIndirectOwnership === 'D' && !e.natureOfOwnership ? ' disabled' : ''}></div></td>
       <td data-label="Act"><button type="button" class="btn btn-sm btn-danger" data-act="del-d" data-idx="${i}">Del</button></td>
     </tr>`).join('');
 
@@ -76,7 +77,7 @@ export function renderTablesTab(container, filing, onMutate, onNotify) {
         <h2>Table II — Derivative Securities (${filing.derivativeEntries.length} / 30)</h2>
         <button type="button" class="btn btn-sm" id="btnAddD"${filing.derivativeEntries.length >= 30 ? ' disabled' : ''}>+ Add Table II Row</button>
       </div>
-      <div class="table-wrap"><table class="stack-mobile"><thead><tr><th>Kind</th><th>Derivative Title</th><th>Conv Px / Fn</th><th>Tx Date / Code</th><th>Shares / A/D</th><th>Exer / Exp</th><th>Underlying</th><th>Post &amp; D/I</th><th>Act</th></tr></thead><tbody>${dRows || '<tr><td colspan="9">No Table II entries yet.</td></tr>'}</tbody></table></div>
+      <div class="table-wrap"><table class="stack-mobile"><thead><tr><th>Kind</th><th>Derivative Title</th><th>Conv Px / Fn</th><th>Tx Date / Code</th><th>Shares / A/D</th><th>Tx Px / Fn</th><th>Exer / Exp</th><th>Underlying</th><th>Post &amp; D/I</th><th>Act</th></tr></thead><tbody>${dRows || '<tr><td colspan="10">No Table II entries yet.</td></tr>'}</tbody></table></div>
     </div>
 
     <div class="card">
@@ -103,6 +104,7 @@ export function renderTablesTab(container, filing, onMutate, onNotify) {
 
   container.oninput = (ev) => {
     const t = ev.target;
+    if (t.tagName === 'SELECT') return;
     if (t.dataset.root === 'remarks') { filing.remarks = t.value; onMutate(false); }
     else if (t.dataset.tbl && t.dataset.field) {
       const list = t.dataset.tbl === 'nd' ? filing.nonDerivativeEntries : filing.derivativeEntries;
@@ -121,8 +123,21 @@ export function renderTablesTab(container, filing, onMutate, onNotify) {
     const t = ev.target;
     if (t.id === 'csvFileInput' && t.files?.[0]) {
       t.files[0].text().then(applyCsv).catch((err) => onNotify('err', `CSV read error: ${err.message}`));
-    } else if (t.dataset.tbl && t.dataset.field === 'kind') {
-      onMutate(true);
+    } else if (t.tagName === 'SELECT' && t.dataset.tbl && t.dataset.field) {
+      const list = t.dataset.tbl === 'nd' ? filing.nonDerivativeEntries : filing.derivativeEntries;
+      const entry = list[Number(t.dataset.idx)];
+      entry[t.dataset.field] = t.value;
+      if (t.dataset.field === 'directOrIndirectOwnership') {
+        if (t.value === 'D') {
+          entry.natureOfOwnership = '';
+          if (entry.footnotes?.natureOfOwnership) delete entry.footnotes.natureOfOwnership;
+        }
+        onMutate(true);
+      } else if (t.dataset.field === 'kind') {
+        onMutate(true);
+      } else {
+        onMutate(false);
+      }
     }
   };
   container.onclick = (ev) => {

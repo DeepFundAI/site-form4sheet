@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Full 8-XSD + 21 Server-Side SUSPENSE Rules Validator.
+// Form4Sheet Local v1.0.1 — Full 8-XSD + 21 Server-Side SUSPENSE Rules Validator.
 import {
   SUBMISSION_TYPES, LIMITS, XSD_PATTERNS, REDUCED_CONTENT_FORBIDDEN_TAGS, getFormFamily, isAmendment
 } from './sec-ownership-spec.mjs';
@@ -9,7 +9,7 @@ import {
 import {
   normalizeFootnoteRefList, checkFieldFootnotes, checkStringField, checkRequiredDecimal,
   checkOptNumberWithFootnote, checkOptDateWithFootnote,
-  checkTransactionCoding, checkOwnershipAndPostTx
+  checkTransactionCoding, checkOwnershipAndPostTx, findNonAsciiCodePoints
 } from './ownership-validator-helpers.mjs';
 
 export function validateOwnershipFiling(input, opts = {}) {
@@ -28,8 +28,19 @@ export function validateOwnershipFiling(input, opts = {}) {
   const preserveCiks = [issuer.issuerCik, ...owners.map((o) => o.rptOwnerCik)]
     .map((x) => String(x || '').trim()).filter((x) => /^\d{1,10}$/.test(x)).map((x) => x.padStart(10, '0'));
   const preserveDates = [f.periodOfReport, f.dateOfOriginalSubmission, ...signatures.map((s) => s.signatureDate)].filter(Boolean);
+  const preserveNumbers = [];
+  for (const row of [...ndEntries, ...dEntries]) {
+    for (const key of [
+      'transactionShares', 'transactionTotalValue', 'transactionPricePerShare',
+      'conversionOrExercisePrice', 'underlyingSecurityShares', 'underlyingSecurityValue',
+      'sharesOwnedFollowingTransaction', 'valueOwnedFollowingTransaction'
+    ]) {
+      const val = String(row?.[key] ?? '').trim();
+      if (/^\d+(?:\.\d{1,4})?$/.test(val)) preserveNumbers.push(val);
+    }
+  }
   const redactAddresses = owners.flatMap((o) => [o.rptOwnerStreet1, o.rptOwnerStreet2]).filter(Boolean);
-  const redactOpts = { secrets, preserveCiks, preserveDates, redactAddresses };
+  const redactOpts = { secrets, preserveCiks, preserveDates, preserveNumbers, redactAddresses };
 
   const addFinding = (severity, code, scope, field, message) => {
     findings.push({ severity, code, scope, field, message: redactPiiInText(message, redactOpts) });
@@ -94,15 +105,23 @@ export function validateOwnershipFiling(input, opts = {}) {
       seenOwnerCiks.add(padCik);
     }
     const ccc = String(o.rptOwnerCcc ?? '');
-    if (ccc.length !== LIMITS.cccExactLength) {
-      addFinding('FATAL', 'OWNER_CCC_MANDATORY', sc, 'rptOwnerCcc', 'rptOwnerCcc must be exactly 8 characters for Reduced Content submission (masked ******** in all outputs).');
+    const cccNonAscii = findNonAsciiCodePoints(ccc, false);
+    if (cccNonAscii.length > 0) {
+      addFinding('FATAL', 'NON_ASCII_CHAR', sc, 'rptOwnerCcc', `rptOwnerCcc contains residual non-ASCII character(s) (${cccNonAscii.join(', ')}). Must be 8 printable ASCII characters.`);
     }
-    const hasAnyAddr = Boolean(o.includeAddress || o.rptOwnerStreet1 || o.rptOwnerStreet2 || o.rptOwnerCity || o.rptOwnerState || o.rptOwnerCountry || o.rptOwnerNonUSStateTerritory || o.rptOwnerZipCode);
+    if (!/^\S{8}$/.test(ccc) || /[\x00-\x1F\x7F]/.test(ccc)) {
+      addFinding('FATAL', 'OWNER_CCC_MANDATORY', sc, 'rptOwnerCcc', 'rptOwnerCcc must be exactly 8 non-whitespace printable ASCII characters for Reduced Content submission (masked ******** in all outputs).');
+    }
+    const hasAnyAddr = o.includeAddress === true;
     if (hasAnyAddr) {
       checkStringField(o.rptOwnerStreet1, sc, 'rptOwnerStreet1', { maxLength: LIMITS.streetMaxLength, label: 'Street 1' }, addFinding);
       checkStringField(o.rptOwnerStreet2, sc, 'rptOwnerStreet2', { maxLength: LIMITS.streetMaxLength, label: 'Street 2' }, addFinding);
       checkStringField(o.rptOwnerCity, sc, 'rptOwnerCity', { maxLength: LIMITS.cityMaxLength, label: 'City' }, addFinding);
       const zip = String(o.rptOwnerZipCode ?? '');
+      const zipNonAscii = findNonAsciiCodePoints(zip, false);
+      if (zipNonAscii.length > 0) {
+        addFinding('FATAL', 'NON_ASCII_CHAR', sc, 'rptOwnerZipCode', `ZIP/Postal contains residual non-ASCII character(s) (${zipNonAscii.join(', ')}).`);
+      }
       if (zip && (zip.length > LIMITS.zipMaxLength || !XSD_PATTERNS.zipCode.test(zip))) {
         addFinding('FATAL', 'OWNER_ZIP', sc, 'rptOwnerZipCode', 'rptOwnerZipCode must match [0-9A-Za-z #-]{0,10}.');
       }
@@ -159,8 +178,9 @@ export function validateOwnershipFiling(input, opts = {}) {
       if (sh && ad === 'A') acquiredSharesScaled4 += sh.scaled4;
       if (sh && ad === 'D') disposedSharesScaled4 += sh.scaled4;
       if (sh && pr) grossNotionalScaled4 += multiplyScaled4ToUsdScaled4(sh.scaled4, pr.scaled4);
-    } else if (family === '5' && String(e.lateForm3Holding ?? '').trim()) {
-      if (String(e.lateForm3Holding).trim() !== '3') addFinding('FATAL', 'FORM5_LATE_HOLDING', sc, 'lateForm3Holding', 'Form 5 holding transactionFormType may only be blank or "3".');
+    } else if (family === '5') {
+      const lf3 = String(e.lateForm3Holding ?? '').trim();
+      if (lf3 && lf3 !== '3') addFinding('FATAL', 'FORM5_LATE_HOLDING', sc, 'lateForm3Holding', 'Form 5 holding transactionFormType may only be blank or "3".');
       checkFieldFootnotes(e.footnotes?.transactionCoding, sc, 'transactionCoding', addFinding, usedFnIds);
     }
     checkOwnershipAndPostTx(e, true, sc, addFinding, usedFnIds);
@@ -200,8 +220,9 @@ export function validateOwnershipFiling(input, opts = {}) {
       checkFieldFootnotes(e.footnotes?.transactionAcquiredDisposedCode, sc, 'transactionAcquiredDisposedCode', addFinding, usedFnIds, {
         code: 'DERIV_ACQ_NOFOOT', msg: 'Derivative transactionAcquiredDisposedCode uses ACQ_DISP_NO_FOOT (footnoteId is strictly forbidden).'
       });
-    } else if (family === '5' && String(e.lateForm3Holding ?? '').trim()) {
-      if (String(e.lateForm3Holding).trim() !== '3') addFinding('FATAL', 'FORM5_LATE_HOLDING', sc, 'lateForm3Holding', 'Form 5 holding transactionFormType may only be blank or "3".');
+    } else if (family === '5') {
+      const lf3 = String(e.lateForm3Holding ?? '').trim();
+      if (lf3 && lf3 !== '3') addFinding('FATAL', 'FORM5_LATE_HOLDING', sc, 'lateForm3Holding', 'Form 5 holding transactionFormType may only be blank or "3".');
       checkFieldFootnotes(e.footnotes?.transactionCoding, sc, 'transactionCoding', addFinding, usedFnIds);
     }
     const exFns = checkFieldFootnotes(e.footnotes?.exerciseDate, sc, 'exerciseDate', addFinding, usedFnIds);
@@ -255,6 +276,17 @@ export function validateOwnershipFiling(input, opts = {}) {
     checkStringField(envelope.contactName, 'Envelope', 'contactName', { maxLength: LIMITS.contactNameMaxLength, label: 'Contact name' }, addFinding);
     checkStringField(envelope.contactPhoneNumber, 'Envelope', 'contactPhoneNumber', { maxLength: LIMITS.contactPhoneMaxLength, label: 'Contact phone' }, addFinding);
     checkStringField(envelope.contactEmailAddress, 'Envelope', 'contactEmailAddress', { maxLength: LIMITS.emailMaxLength, label: 'Contact email' }, addFinding);
+    checkStringField(envelope.primaryDocDescription, 'Envelope', 'primaryDocDescription', { maxLength: LIMITS.docDescMaxLength, label: 'Primary document description' }, addFinding);
+    const rawNotify = Array.isArray(envelope.notificationEmails)
+      ? envelope.notificationEmails
+      : String(envelope.notificationEmails ?? '').split(/[\r\n,;]+/);
+    const cleanNotify = rawNotify.map((x) => String(x ?? '').trim()).filter(Boolean);
+    if (cleanNotify.length > LIMITS.maxNotificationEmails) {
+      addFinding('FATAL', 'ENV_NOTIFY_MAX', 'Envelope', 'notificationEmails', `Notification emails (${cleanNotify.length}) exceed X0202 maxOccurs ${LIMITS.maxNotificationEmails}.`);
+    }
+    cleanNotify.forEach((em, idx) => {
+      checkStringField(em, 'Envelope', `notificationEmails[${idx}]`, { maxLength: LIMITS.emailMaxLength, label: `Notification email #${idx + 1}` }, addFinding);
+    });
   }
 
   const fatalCount = findings.filter((x) => x.severity === 'FATAL').length;

@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — Exact BigInt x10^4 Fixed-Point Arithmetic, ISO Dates, CSV Formula Shield & Full-Surface PII/CCC Redaction.
+// Form4Sheet Local v1.0.1 — Exact BigInt x10^4 Fixed-Point Arithmetic, ISO Dates, CSV Formula Shield & Full-Surface PII/CCC Redaction.
 import { SUBMISSION_TYPES, LIVE_TEST_FLAGS, XSD_PATTERNS } from './sec-ownership-spec.mjs';
 
 export const MAX_POS_DEC_SCALED4 = 9999999999999999n; // 999,999,999,999.9999 (totalDigits 16, fractionDigits 4)
@@ -112,7 +112,18 @@ export function maskCcc(raw) {
 export function redactPiiInText(input, opts = {}) {
   let s = String(input ?? '');
   if (!s) return s;
-  s = s.replace(/(<rptOwnerCcc>)([\s\S]*?)(<\/rptOwnerCcc>)/gi, '$1********$3');
+  s = s.replace(/(<(?:rptOwnerCcc|ccc)>)([\s\S]*?)(<\/(?:rptOwnerCcc|ccc)>)/gi, '$1********$3');
+  s = s.replace(/(&lt;(?:rptOwnerCcc|ccc)&gt;)([\s\S]*?)(&lt;\/(?:rptOwnerCcc|ccc)&gt;)/gi, '$1********$3');
+
+  const stashed = [];
+  const stashToken = (full) => {
+    const tok = `\u0001F4KEEP_${stashed.length}_\u0002`;
+    stashed.push(full);
+    return tok;
+  };
+  s = s.replace(/(<(?:issuerCik|rptOwnerCik)>\s*\d{1,10}\s*<\/(?:issuerCik|rptOwnerCik)>)/gi, stashToken);
+  s = s.replace(/(<value>\s*\d+(?:\.\d{1,4})?\s*<\/value>)/gi, stashToken);
+
   const secrets = (opts.secrets || []).map((x) => String(x || '').trim()).filter((x) => x.length >= 4);
   for (const sec of secrets) {
     s = s.replace(new RegExp(sec.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '********');
@@ -123,19 +134,28 @@ export function redactPiiInText(input, opts = {}) {
   }
   const preserveCiks = new Set((opts.preserveCiks || []).map((x) => String(x || '').trim()).filter(Boolean));
   const preserveDates = new Set((opts.preserveDates || []).map((x) => String(x || '').trim()).filter(Boolean));
+  const preserveNumbers = new Set((opts.preserveNumbers || []).map((x) => String(x || '').trim()).filter(Boolean));
 
   s = s.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[EMAIL-REDACTED]');
   s = s.replace(/(?<!\d)\d{3}[-\s]\d{2}[-\s]\d{4}(?!\d)/g, '***-**-****');
   s = s.replace(/(?<![A-Za-z\d.])(?:\+?1[\s.-]?)?\(?[2-9]\d{2}\)?[\s.-]?[2-9]\d{2}[\s.-]?\d{4}(?![A-Za-z\d.])/g, (m) => {
     const digits = m.replace(/\D/g, '');
     if (preserveCiks.has(digits)) return m;
+    if (/^\d+$/.test(m) && preserveNumbers.has(m)) return m;
     return '[PHONE-REDACTED]';
   });
-  s = s.replace(/(?<![A-Za-z\d.])\d{9}(?![A-Za-z\d.])/g, (m) => (preserveCiks.has(m) ? m : '***-**-****'));
+  s = s.replace(/(?<![A-Za-z\d.])\d{9}(?![A-Za-z\d.])/g, (m) => ((preserveCiks.has(m) || preserveNumbers.has(m)) ? m : '***-**-****'));
   if (opts.maskUnpreservedDates) {
     s = s.replace(/(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)/g, (m) => (preserveDates.has(m) ? m : `${m.slice(0, 4)}-**-**`));
   }
+  for (let i = 0; i < stashed.length; i += 1) {
+    s = s.replace(`\u0001F4KEEP_${i}_\u0002`, () => stashed[i]);
+  }
   return s;
+}
+
+export function redactOwnershipXmlPreview(xml, opts = {}) {
+  return redactPiiInText(xml, { ...opts, preserveNumbers: [] });
 }
 
 export function csvCell(value) {

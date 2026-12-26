@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — 5 Synthetic Non-Live Presets (Form 4, Form 4/A FPI Non-US, Form 3, Form 5, Red-Team Broken).
+// Form4Sheet Local v1.0.1 — 5 Synthetic Non-Live Presets (Form 4, Form 4/A FPI Non-US, Form 3, Form 5, Red-Team Broken).
 // All CIKs, CCCs, emails, and names are strictly synthetic placeholders (zero real PII).
 
 export function createEmptyFiling() {
@@ -75,7 +75,7 @@ export function loadPreset(id) {
         { id: 'F2', text: 'Held by the Morgan Family Trust; reporting person disclaims beneficial ownership except pecuniary interest.' },
         { id: 'F3', text: 'Option vests 25% on each anniversary of the grant date over four years.' }
       ],
-      remarks: 'Synthetic demonstration filing generated locally by Form4Sheet Local v1.0.0.',
+      remarks: 'Synthetic demonstration filing generated locally by Form4Sheet Local v1.0.1.',
       signatures: [{ signatureName: '/s/ Alex Morgan, Attorney-in-Fact', signatureDate: '2026-12-22' }],
       envelope: {
         enabled: true, testOrLive: 'TEST', contactName: 'Compliance Desk', contactPhoneNumber: '555-010-2026',

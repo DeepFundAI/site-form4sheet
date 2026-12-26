@@ -1,4 +1,4 @@
-/* Form4Sheet Local v1.0.0 — 3-Tab SEC Form 3/4/5 Workbench, Modals & 390px Mobile Cards */
+/* Form4Sheet Local v1.0.1 — 3-Tab SEC Form 3/4/5 Workbench, Modals & 390px Mobile Cards */
 .hero { padding: 14px 0 8px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
 .hero h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
 .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 1060px; }
@@ -67,6 +67,12 @@ select option { background: var(--surface); color: var(--text); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
 th { color: var(--muted); font-weight: 700; background: var(--surface-2); white-space: nowrap; }
+td input, td select {
+  min-height: 44px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg); width: 100%; max-width: 100%; min-width: 72px;
+}
+td input:disabled, td select:disabled { opacity: 0.45; cursor: not-allowed; }
+.cell-stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
 td.mono, th.mono { font-family: var(--mono); word-break: break-word; }
 td[data-label="Severity"] { white-space: nowrap; width: 76px; }
 td[data-label="Rule"] { font-size: 12px; white-space: nowrap; word-break: normal; min-width: 210px; }
@@ -111,9 +117,11 @@ td.num, th.num { text-align: right; font-family: var(--mono); }
   table.stack-mobile thead { display: none; }
   table.stack-mobile, table.stack-mobile tbody, table.stack-mobile tr, table.stack-mobile td { display: block; width: 100%; }
   table.stack-mobile tr { border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); padding: 8px 10px; margin-bottom: 10px; }
-  table.stack-mobile td { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px dashed rgba(155, 177, 203, 0.22); padding: 6px 0; text-align: right; }
+  table.stack-mobile td { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px dashed rgba(155, 177, 203, 0.22); padding: 6px 0; text-align: right; }
   table.stack-mobile td:last-child { border-bottom: none; }
-  table.stack-mobile td::before { content: attr(data-label); color: var(--muted); font-weight: 700; font-size: 12px; text-align: left; flex-shrink: 0; }
+  table.stack-mobile td::before { content: attr(data-label); color: var(--muted); font-weight: 700; font-size: 12px; text-align: left; flex: 0 0 96px; padding-top: 10px; }
+  table.stack-mobile td > input, table.stack-mobile td > select, table.stack-mobile td > .cell-stack { flex: 1 1 0; min-width: 0; }
+  table.stack-mobile td input, table.stack-mobile td select { min-width: 0; }
   table.stack-mobile td[data-label="Severity"] { width: auto; }
   table.stack-mobile td[data-label="Rule"] { white-space: normal; overflow-wrap: anywhere; min-width: 0; font-size: 12px; }
 }

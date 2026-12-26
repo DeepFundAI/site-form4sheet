@@ -1,4 +1,4 @@
-// Form4Sheet Local v1.0.0 — RFC-4180 CSV Importer (Table I, Table II, Footnotes) & Redacted Formula-Safe Audit CSV Exporter.
+// Form4Sheet Local v1.0.1 — RFC-4180 CSV Importer (Table I, Table II, Footnotes) & Redacted Formula-Safe Audit CSV Exporter.
 import { csvCell, redactPiiInText, safeCikDisplay, safeDocTypeDisplay } from './ownership-math-pii.mjs';
 import { normalizeFootnoteRefList } from './ownership-validator-helpers.mjs';
 
